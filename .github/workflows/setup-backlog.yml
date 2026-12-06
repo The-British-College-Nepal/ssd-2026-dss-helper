@@ -1,0 +1,26 @@
+name: "Initialize 18 Kanban Issues"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  create_backlog:
+    if: ${{ !github.event.repository.is_template }}
+    name: "Create Role Labels & 18 Project Issues"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Generate 18 Kanban Issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          chmod +x .github/scripts/create_backlog.sh
+          ./.github/scripts/create_backlog.sh

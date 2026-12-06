@@ -13,6 +13,9 @@
 2. **Add Collaborators:**
    - **Repository:** `Settings` $\rightarrow$ `Collaborators` $\rightarrow$ Add your **2–4 teammates** (`Write`) and **`Sudan23`** (`Read`).
    - **Kanban Board:** Create a 4-column **GitHub Project** (`Todo`, `In Progress`, `In Review`, `Done`) and add teammates + `Sudan23` under Project `Settings` $\rightarrow$ `Manage access`!
+3. **One-Click Backlog Creation (18 Kanban Issues):**
+   - Go to **Actions** $\rightarrow$ **Initialize 18 Kanban Issues** $\rightarrow$ **Run workflow** (`main`).
+   - GitHub Actions will automatically create all Role labels (`role-1-manager`..`role-4-qa`) and all **18 project tickets** from [`docs/PROJECT_PLAN.md`](docs/PROJECT_PLAN.md)! Link them to your Kanban board!
 
 ---
 
