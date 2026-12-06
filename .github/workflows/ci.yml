@@ -1,0 +1,54 @@
+name: "SSD Team Project — CI Quality Gate"
+
+on:
+  push:
+    branches: [main, QA, server, client]
+  pull_request:
+    branches: [main, QA, server, client]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: "Compile, JUnit 5 Tests & Javadoc"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin) with Maven Cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Run Automated JUnit 5 Suite
+        run: mvn -B test
+
+      - name: Verify Javadoc Generation
+        run: mvn -B javadoc:javadoc
+
+      - name: Publish Surefire Test Summary
+        if: always()
+        run: |
+          echo "### 🧪 JUnit 5 Test Results" >> "$GITHUB_STEP_SUMMARY"
+          for f in target/surefire-reports/*.txt; do
+            [ -f "$f" ] && echo '```' >> "$GITHUB_STEP_SUMMARY" && cat "$f" >> "$GITHUB_STEP_SUMMARY" && echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Upload Test Reports Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-test-reports
+          path: target/surefire-reports/
+          retention-days: 14
