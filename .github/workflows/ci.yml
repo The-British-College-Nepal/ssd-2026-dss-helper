@@ -1,8 +1,8 @@
-name: "SSD Team Project — CI Quality Gate"
+name: "SSD Team Project — CI & Branch Policy Gate"
 
 on:
   push:
-    branches: [main, QA, server, client]
+    branches: [main, QA, server, client, "server/**", "client/**", "QA/**"]
   pull_request:
     branches: [main, QA, server, client]
 
@@ -16,6 +16,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  branch-policy:
+    if: github.event_name == 'pull_request'
+    name: "Enforce 4-Branch Merge Pattern"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR Source -> Target Branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          echo "Checking PR merge policy: $HEAD_REF -> $BASE_REF"
+          if [ "$BASE_REF" = "main" ]; then
+            if [ "$HEAD_REF" != "QA" ]; then
+              echo "::error::Only the 'QA' branch may be merged into 'main' (approved & merged by Role 1). Found: '$HEAD_REF'."
+              exit 1
+            fi
+          elif [ "$BASE_REF" = "QA" ]; then
+            if [[ "$HEAD_REF" != "server" && "$HEAD_REF" != "client" && "$HEAD_REF" != QA/* ]]; then
+              echo "::error::Only 'server', 'client', or 'QA/*' branches may merge into 'QA'. Found: '$HEAD_REF'."
+              exit 1
+            fi
+          elif [ "$BASE_REF" = "server" ]; then
+            if [[ "$HEAD_REF" == client/* || "$HEAD_REF" == "client" ]]; then
+              echo "::error::Client branches cannot merge directly into 'server'. Found: '$HEAD_REF'."
+              exit 1
+            fi
+          elif [ "$BASE_REF" = "client" ]; then
+            if [[ "$HEAD_REF" == server/* || "$HEAD_REF" == "server" ]]; then
+              echo "::error::Server branches cannot merge directly into 'client'. Found: '$HEAD_REF'."
+              exit 1
+            fi
+          fi
+          echo "✅ Merge pattern '$HEAD_REF -> $BASE_REF' is valid!"
+
   build-and-test:
     name: "Compile, JUnit 5 Tests & Javadoc"
     runs-on: ubuntu-latest
